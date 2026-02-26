@@ -1,0 +1,239 @@
+# config for Organizations
+Organizations:
+
+- &Manufacturer
+  Name: Manufacturer
+  ID:  ManufacturerMSP
+  MSPDir: ../organizations/peerOrganizations/manufacturer.com/msp
+
+  Policies: 
+    Readers:
+      Type: Signature
+      Rule: "OR('ManufacturerMSP.member')"
+    Writers:
+      Type: Signature
+      Rule: "OR('ManufacturerMSP.member')"
+    Admins:
+      Type: Signature
+      Rule: "OR('ManufacturerMSP.member')"
+    Endorsement:
+      Type: Signature
+      Rule: "OR('ManufacturerMSP.member')"
+
+  AnchorPeers:
+    - Host: peer0.manufacturer.com
+      Port: 7051
+
+- &Distributor
+  Name: Distributor
+  ID:  DistributorMSP
+  MSPDir: ../organizations/peerOrganizations/distributor.com/msp
+
+  Policies: 
+    Readers:
+      Type: Signature
+      Rule: "OR('DistributorMSP.member')"
+    Writers:
+      Type: Signature
+      Rule: "OR('DistributorMSP.member')"
+    Admins:
+      Type: Signature
+      Rule: "OR('DistributorMSP.member')"
+    Endorsement:
+      Type: Signature
+      Rule: "OR('DistributorMSP.member')"
+
+  AnchorPeers:
+    - Host: peer0.distributor.com
+      Port: 9051
+
+- &Client
+  Name: Client
+  ID:  ClientMSP
+  MSPDir: ../organizations/peerOrganizations/client.com/msp
+
+  Policies: 
+    Readers:
+      Type: Signature
+      Rule: "OR('ClientMSP.member')"
+    Writers:
+      Type: Signature
+      Rule: "OR('ClientMSP.member')"
+    Admins:
+      Type: Signature
+      Rule: "OR('ClientMSP.member')"
+    Endorsement:
+      Type: Signature
+      Rule: "OR('ClientMSP.member')"
+
+  AnchorPeers:
+    - Host: peer0.client.com
+      Port: 11051
+
+- &Auditor
+  Name: Auditor
+  ID:  AuditorMSP
+  MSPDir: ../organizations/peerOrganizations/auditor.com/msp
+
+  Policies: 
+    Readers:
+      Type: Signature
+      Rule: "OR('AuditorMSP.member')"
+    Writers:
+      Type: Signature
+      Rule: "OR('AuditorMSP.member')"
+    Admins:
+      Type: Signature
+      Rule: "OR('AuditorMSP.member')"
+    Endorsement:
+      Type: Signature
+      Rule: "OR('AuditorMSP.member')"
+
+  AnchorPeers:
+    - Host: peer0.auditor.com
+      Port: 13051
+
+# config for Orderer
+- &OrdererOrg
+  Name: Orderer
+  ID: OrdererMSP
+  MSPDir: ../organizations/ordererOrganizations/example.com/msp
+
+  Policies:
+    Readers:
+      Type: Signature
+      Rule: "OR('OrdererMSP.member')"
+    Writers:
+      Type: Signature
+      Rule: "OR('OrdererMSP.member')"
+    Admins:
+      Type: Signature
+      Rule: "OR('OrdererMSP.admin')"
+
+# config for channel capabilities
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+
+  Orderer: &OrdererCapabilities
+    V2_0: true
+
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+# application rules for peers and chaincode
+Application: &ApplicationDefaults
+  ACLs: &ACLsDefault
+    discovery/ChaincodeExists: /Channel/Application/Readers
+    discovery/Config: /Channel/Application/Readers
+    discovery/Endorsement: /Channel/Application/Readers
+
+  Organizations:
+
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+
+# orderer config - block formation
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+
+  EtcdRaft:
+    Consenters:
+      - Host: orderer.example.com
+        Port: 7050
+        ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+        ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls/server.crt
+
+  Addresses:
+    - orderer.example.com:7050
+
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+
+  Organizations:
+    - *OrdererOrg
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+
+  Capabilities:
+    <<: *OrdererCapabilities
+
+# global channel rules
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+
+  Capabilities:
+    <<: *ChannelCapabilities
+
+
+Profiles:
+
+  SystemChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+    Consortiums:
+      AssetConsortium:
+        Organizations:
+          - *Manufacturer
+          - *Distributor
+          - *Client
+          - *Auditor
+
+  AssetChannel:
+    Consortium: AssetConsortium
+    <<: *ChannelDefaults
+
+    Orderer:
+      <<: *OrdererDefaults
+
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *Manufacturer
+        - *Distributor
+        - *Client
+        - *Auditor
+
+

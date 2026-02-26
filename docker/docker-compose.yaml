@@ -1,0 +1,174 @@
+version: '2'
+
+networks:
+  fabric_net:
+    name: docker_fabric_net
+
+services:
+
+  orderer.example.com:
+    container_name: orderer.example.com
+    image: hyperledger/fabric-orderer:latest
+    environment:
+      - ORDERER_GENERAL_LOGLEVEL=INFO
+      - ORDERER_GENERAL_LISTENADDRESS=0.0.0.0
+      - ORDERER_GENERAL_LISTENPORT=7050
+      - ORDERER_GENERAL_GENESISMETHOD=file
+      - ORDERER_GENERAL_GENESISFILE=/var/hyperledger/orderer/genesis.block
+      - ORDERER_GENERAL_LOCALMSPID=OrdererMSP
+      - ORDERER_GENERAL_LOCALMSPDIR=/var/hyperledger/orderer/msp
+      - ORDERER_GENERAL_TLS_ENABLED=true
+      - ORDERER_GENERAL_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key
+      - ORDERER_GENERAL_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
+      - ORDERER_GENERAL_TLS_ROOTCAS=/var/hyperledger/orderer/tls/ca.crt
+    working_dir: /opt/gopath/src/github.com/hyperledger/fabric
+    command: orderer
+    volumes:
+      - ../configtx/genesis.block:/var/hyperledger/orderer/genesis.block
+      - ../organizations/ordererOrganizations/example.com/orderers/orderer.example.com/msp:/var/hyperledger/orderer/msp
+      - ../organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls:/var/hyperledger/orderer/tls
+    ports:
+      - 7050:7050
+    networks:
+      - fabric_net
+
+  peer0.manufacturer.com:
+    container_name: peer0.manufacturer.com
+    image: hyperledger/fabric-peer:latest
+    environment:
+      - CORE_PEER_ID=peer0.manufacturer.com
+      - CORE_PEER_ADDRESS=peer0.manufacturer.com:7051
+      - CORE_PEER_LOCALMSPID=ManufacturerMSP
+      - CORE_PEER_MSPCONFIGPATH=/var/hyperledger/peer/msp
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/var/hyperledger/peer/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/var/hyperledger/peer/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/var/hyperledger/peer/tls/ca.crt
+      - CORE_PEER_GOSSIP_USELEADERELECTION=true
+      - CORE_PEER_GOSSIP_ORGLEADER=false
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.manufacturer.com:7051
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.manufacturer.com:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:7051
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=docker_fabric_net
+      - CORE_PEER_CHAINCODEADDRESS=peer0.manufacturer.com:7052
+      - CORE_PEER_DISCOVERY_AUTH_CACHE_ENABLED=false
+      - CORE_PEER_DISCOVERY_ASLOCALHOST=true
+    command: peer node start
+    volumes:
+      - ../organizations/peerOrganizations/manufacturer.com/peers/peer0.manufacturer.com/msp:/var/hyperledger/peer/msp
+      - ../organizations/peerOrganizations/manufacturer.com/peers/peer0.manufacturer.com/tls:/var/hyperledger/peer/tls
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 7051:7051
+    networks:
+      - fabric_net
+
+  peer0.distributor.com:
+    container_name: peer0.distributor.com
+    image: hyperledger/fabric-peer:latest
+    environment:
+      - CORE_PEER_ID=peer0.distributor.com
+      - CORE_PEER_ADDRESS=peer0.distributor.com:9051
+      - CORE_PEER_LOCALMSPID=DistributorMSP
+      - CORE_PEER_MSPCONFIGPATH=/var/hyperledger/peer/msp
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/var/hyperledger/peer/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/var/hyperledger/peer/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/var/hyperledger/peer/tls/ca.crt
+      - CORE_PEER_GOSSIP_USELEADERELECTION=true
+      - CORE_PEER_GOSSIP_ORGLEADER=false
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.distributor.com:9051
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.manufacturer.com:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:9051
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=docker_fabric_net
+      - CORE_PEER_CHAINCODEADDRESS=peer0.distributor.com:7052
+      - CORE_PEER_DISCOVERY_AUTH_CACHE_ENABLED=false
+      - CORE_PEER_DISCOVERY_ASLOCALHOST=true
+    command: peer node start
+    volumes:
+      - ../organizations/peerOrganizations/distributor.com/peers/peer0.distributor.com/msp:/var/hyperledger/peer/msp
+      - ../organizations/peerOrganizations/distributor.com/peers/peer0.distributor.com/tls:/var/hyperledger/peer/tls
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 9051:9051
+    networks:
+      - fabric_net
+
+  peer0.client.com:
+    container_name: peer0.client.com
+    image: hyperledger/fabric-peer:latest
+    environment:
+      - CORE_PEER_ID=peer0.client.com
+      - CORE_PEER_ADDRESS=peer0.client.com:11051
+      - CORE_PEER_LOCALMSPID=ClientMSP
+      - CORE_PEER_MSPCONFIGPATH=/var/hyperledger/peer/msp
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/var/hyperledger/peer/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/var/hyperledger/peer/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/var/hyperledger/peer/tls/ca.crt
+      - CORE_PEER_GOSSIP_USELEADERELECTION=true
+      - CORE_PEER_GOSSIP_ORGLEADER=false
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.client.com:11051
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.manufacturer.com:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:11051
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=docker_fabric_net
+      - CORE_PEER_CHAINCODEADDRESS=peer0.client.com:7052
+      - CORE_PEER_DISCOVERY_AUTH_CACHE_ENABLED=false
+      - CORE_PEER_DISCOVERY_ASLOCALHOST=true
+    command: peer node start
+    volumes:
+      - ../organizations/peerOrganizations/client.com/peers/peer0.client.com/msp:/var/hyperledger/peer/msp
+      - ../organizations/peerOrganizations/client.com/peers/peer0.client.com/tls:/var/hyperledger/peer/tls
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 11051:11051
+    networks:
+      - fabric_net
+
+  peer0.auditor.com:
+    container_name: peer0.auditor.com
+    image: hyperledger/fabric-peer:latest
+    environment:
+      - CORE_PEER_ID=peer0.auditor.com
+      - CORE_PEER_ADDRESS=peer0.auditor.com:13051
+      - CORE_PEER_LOCALMSPID=AuditorMSP
+      - CORE_PEER_MSPCONFIGPATH=/var/hyperledger/peer/msp
+      - CORE_PEER_TLS_ENABLED=true
+      - CORE_PEER_TLS_CERT_FILE=/var/hyperledger/peer/tls/server.crt
+      - CORE_PEER_TLS_KEY_FILE=/var/hyperledger/peer/tls/server.key
+      - CORE_PEER_TLS_ROOTCERT_FILE=/var/hyperledger/peer/tls/ca.crt
+      - CORE_PEER_GOSSIP_USELEADERELECTION=true
+      - CORE_PEER_GOSSIP_ORGLEADER=false
+      - CORE_PEER_GOSSIP_EXTERNALENDPOINT=peer0.auditor.com:13051
+      - CORE_PEER_GOSSIP_BOOTSTRAP=peer0.manufacturer.com:7051
+      - CORE_PEER_LISTENADDRESS=0.0.0.0:13051
+      - CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE=docker_fabric_net
+      - CORE_PEER_CHAINCODEADDRESS=peer0.auditor.com:7052
+      - CORE_PEER_DISCOVERY_AUTH_CACHE_ENABLED=false
+      - CORE_PEER_DISCOVERY_ASLOCALHOST=true
+    command: peer node start
+    volumes:
+      - ../organizations/peerOrganizations/auditor.com/peers/peer0.auditor.com/msp:/var/hyperledger/peer/msp
+      - ../organizations/peerOrganizations/auditor.com/peers/peer0.auditor.com/tls:/var/hyperledger/peer/tls
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 13051:13051
+    networks:
+      - fabric_net
+
+  cli:
+    container_name: cli
+    image: hyperledger/fabric-tools:latest
+    tty: true
+    stdin_open: true
+    environment:
+      - GOPATH=/opt/gopath
+      - FABRIC_CFG_PATH=/etc/hyperledger/fabric
+      - CORE_PEER_TLS_ENABLED=true
+    working_dir: /opt/gopath/src/github.com/hyperledger/fabric/asset-network
+    volumes:
+      - ../:/opt/gopath/src/github.com/hyperledger/fabric/asset-network
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - ../config:/etc/hyperledger/fabric
+    networks:
+      - fabric_net

@@ -1,0 +1,65 @@
+{
+    "name": "asset-network-client",
+    "version": "1.0.0",
+    "client": {
+        "organization": "ClientMSP",
+        "connection": {
+            "timeout": {
+                "peer": { "endorser": "300" }
+            }
+        }
+    },
+    "organizations": {
+        "ClientMSP": {
+            "mspid": "ClientMSP",
+            "peers": ["peer0.client.com"],
+            "certificateAuthorities": ["ca.client.com"]
+        }
+    },
+    "peers": {
+        "peer0.client.com": {
+            "url": "grpcs://localhost:11051",
+            "tlsCACerts": {
+                "path": "/home/samson/go/src/github.com/samson194/hlf/asset-network/organizations/peerOrganizations/client.com/peers/peer0.client.com/tls/ca.crt"
+            },
+            "grpcOptions": {
+                "ssl-target-name-override": "peer0.client.com",
+                "hostnameOverride": "peer0.client.com"
+            }
+        }
+    },
+    "certificateAuthorities": {
+        "ca.client.com": {
+            "url": "https://localhost:9054",
+            "caName": "ca-client",
+            "tlsCACerts": {
+                "path": "/home/samson/go/src/github.com/samson194/hlf/asset-network/organizations/fabric-ca/client/tls-cert.pem"
+            },
+            "httpOptions": { "verify": false }
+        }
+    },
+    "orderers": {
+        "orderer.example.com": {
+            "url": "grpcs://localhost:7050",
+            "tlsCACerts": {
+                "path": "/home/samson/go/src/github.com/samson194/hlf/asset-network/organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls/ca.crt"
+            },
+            "grpcOptions": {
+                "ssl-target-name-override": "orderer.example.com"
+            }
+        }
+    },
+    "channels": {
+        "assetchannel": {
+            "orderers": ["orderer.example.com"],
+            "peers": {
+                "peer0.client.com": {
+                    "endorsingPeer": true,
+                    "chaincodeQuery": true,
+                    "ledgerQuery": true,
+                    "eventSource": true
+                }
+            }
+        }
+    }
+}

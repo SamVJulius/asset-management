@@ -1,0 +1,66 @@
+{
+    "name": "asset-network",
+    "version": "1.0.0",
+    "client": {
+        "organization": "ManufacturerMSP",
+        "connection": {
+            "timeout": {
+                "peer": {
+                    "endorser": "300"
+                },
+                "orderer": "300"
+            }
+        },
+        "tlsEnable": true,
+        "adminCredential": {
+            "id": "Admin@manufacturer.com",
+            "password": "adminpw"
+        }
+    },
+    "organizations": {
+        "ManufacturerMSP": {
+            "mspid": "ManufacturerMSP",
+            "peers": [
+                "peer0.manufacturer.com"
+            ],
+            "adminPrivateKey": {
+                "path": "/opt/explorer/organizations/peerOrganizations/manufacturer.com/users/Admin@manufacturer.com/msp/keystore/4336c8bf9292c61adb029c036b0a0af03150b0fe7e3f27d22de3025026ace868_sk"
+            },
+            "signedCert": {
+                "path": "/opt/explorer/organizations/peerOrganizations/manufacturer.com/users/Admin@manufacturer.com/msp/signcerts/cert.pem"
+            }
+        }
+    },
+    "peers": {
+        "peer0.manufacturer.com": {
+            "url": "grpcs://peer0.manufacturer.com:7051",
+            "tlsCACerts": {
+                "path": "/opt/explorer/organizations/peerOrganizations/manufacturer.com/peers/peer0.manufacturer.com/tls/ca.crt"
+            },
+            "grpcOptions": {
+                "ssl-target-name-override": "peer0.manufacturer.com"
+            }
+        }
+    },
+    "channels": {
+        "assetchannel": {
+            "orderers": [
+                "orderer.example.com"
+            ],
+            "peers": {
+                "peer0.manufacturer.com": {}
+            }
+        }
+    },
+    "orderers": {
+        "orderer.example.com": {
+            "url": "grpcs://orderer.example.com:7050",
+            "tlsCACerts": {
+                "path": "/opt/explorer/organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls/ca.crt"
+            },
+            "grpcOptions": {
+                "ssl-target-name-override": "orderer.example.com"
+            }
+        }
+    }
+}

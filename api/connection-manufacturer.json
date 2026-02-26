@@ -1,0 +1,65 @@
+{
+    "name": "asset-network-manufacturer",
+    "version": "1.0.0",
+    "client": {
+        "organization": "ManufacturerMSP",
+        "connection": {
+            "timeout": {
+                "peer": { "endorser": "300" }
+            }
+        }
+    },
+    "organizations": {
+        "ManufacturerMSP": {
+            "mspid": "ManufacturerMSP",
+            "peers": ["peer0.manufacturer.com"],
+            "certificateAuthorities": ["ca.manufacturer.com"]
+        }
+    },
+    "peers": {
+        "peer0.manufacturer.com": {
+            "url": "grpcs://localhost:7051",
+            "tlsCACerts": {
+                "path": "/home/samson/go/src/github.com/samson194/hlf/asset-network/organizations/peerOrganizations/manufacturer.com/peers/peer0.manufacturer.com/tls/ca.crt"
+            },
+            "grpcOptions": {
+                "ssl-target-name-override": "peer0.manufacturer.com",
+                "hostnameOverride": "peer0.manufacturer.com"
+            }
+        }
+    },
+    "certificateAuthorities": {
+        "ca.manufacturer.com": {
+            "url": "https://localhost:7054",
+            "caName": "ca-manufacturer",
+            "tlsCACerts": {
+                "path": "/home/samson/go/src/github.com/samson194/hlf/asset-network/organizations/fabric-ca/manufacturer/tls-cert.pem"
+            },
+            "httpOptions": { "verify": false }
+        }
+    },
+    "orderers": {
+        "orderer.example.com": {
+            "url": "grpcs://localhost:7050",
+            "tlsCACerts": {
+                "path": "/home/samson/go/src/github.com/samson194/hlf/asset-network/organizations/ordererOrganizations/example.com/orderers/orderer.example.com/tls/ca.crt"
+            },
+            "grpcOptions": {
+                "ssl-target-name-override": "orderer.example.com"
+            }
+        }
+    },
+    "channels": {
+        "assetchannel": {
+            "orderers": ["orderer.example.com"],
+            "peers": {
+                "peer0.manufacturer.com": {
+                    "endorsingPeer": true,
+                    "chaincodeQuery": true,
+                    "ledgerQuery": true,
+                    "eventSource": true
+                }
+            }
+        }
+    }
+}

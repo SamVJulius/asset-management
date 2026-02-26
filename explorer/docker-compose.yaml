@@ -1,0 +1,46 @@
+version: '2.1'
+
+networks:
+  fabric_net:
+    external:
+      name: docker_fabric_net
+
+services:
+  explorer-db:
+    image: hyperledger/explorer-db:latest
+    container_name: explorer-db
+    hostname: explorer-db
+    environment:
+      - DATABASE_DATABASE=fabricexplorer
+      - DATABASE_USERNAME=hppoc
+      - DATABASE_PASSWORD=password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U hppoc -d fabricexplorer"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - fabric_net
+
+  explorer:
+    image: hyperledger/explorer:latest
+    container_name: explorer
+    hostname: explorer
+    environment:
+      - DATABASE_HOST=explorer-db
+      - DATABASE_DATABASE=fabricexplorer
+      - DATABASE_USERNAME=hppoc
+      - DATABASE_PASS=password
+      - EXPLORER_PORT=8080
+      - LOG_LEVEL_APP=debug
+    volumes:
+      - ./config.json:/opt/explorer/app/platform/fabric/config.json
+      - ./connection-profile:/opt/explorer/app/platform/fabric/connection-profile
+      - ../organizations:/opt/explorer/organizations 
+    ports:
+      - "8080:8080"
+    depends_on:
+      explorer-db:
+        condition: service_healthy
+    networks:
+      - fabric_net

@@ -1,0 +1,26 @@
+2OrdererOrgs:
+  - Name: Orderer
+    Domain: example.com
+    Specs:
+      - Hostname: orderer
+
+PeerOrgs:
+  - Name: Manufacturer
+    Domain: manufacturer.com
+    Template: { Count: 1 }
+    Users: { Count: 1 }
+
+  - Name: Distributor
+    Domain: distributor.com
+    Template: { Count: 1 }
+    Users: { Count: 1 }
+
+  - Name: Client
+    Domain: client.com
+    Template: { Count: 1 }
+    Users: { Count: 1 }
+
+  - Name: Auditor
+    Domain: auditor.com
+    Template: { Count: 1 }
+    Users: { Count: 1 }
